@@ -447,7 +447,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const r = task.getBoundingClientRect();
         spawnParticleBurst(r.right - 16, r.top + r.height / 2, 12);
-
         const parent = task.parentElement;
         if (!parent) return;
 
