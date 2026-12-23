@@ -27,7 +27,6 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Initial sync
     updateAnimationState();
-
     function spawnParticleBurst(x, y, count = 14) {
         if (!animationsEnabled) return;
         for (let i = 0; i < count; i++) {
@@ -44,7 +43,6 @@ document.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => el.remove(), 900);
         }
     }
-
     function initCosmicBackground() {
         const sky = document.getElementById('sky-canvas');
         const swirl = document.getElementById('swirl-canvas');
@@ -300,71 +298,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    /* ---------- Custom cursor + trail ---------- */
-    const cursor = document.querySelector('.orbit-cursor');
-    if (cursor && finePointer && !reduceMotion) {
-        let mx = 0, my = 0, cx = 0, cy = 0, trailTick = 0;
-        const phoneEl = document.getElementById('demo-phone') || document.querySelector('.glass-device');
-
-        phoneEl?.addEventListener('pointerenter', () => {
-            cursor.classList.add('is-hidden');
-            cursor.classList.remove('is-active');
-            document.querySelectorAll('.trail-dot').forEach(d => d.remove());
-        });
-        phoneEl?.addEventListener('pointerleave', () => {
-            cursor.classList.remove('is-hidden');
-        });
-
-        window.addEventListener('mousemove', e => {
-            if (!animationsEnabled) {
-                document.querySelectorAll('.trail-dot').forEach(d => d.remove());
-                return;
-            }
-            mx = e.clientX; my = e.clientY;
-            const r = phoneEl?.getBoundingClientRect();
-            const overPhone = !!e.target.closest('#demo-phone, .glass-device') ||
-                (r && mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom);
-
-            cursor.classList.toggle('is-hidden', overPhone);
-            if (overPhone) {
-                document.querySelectorAll('.trail-dot').forEach(d => d.remove());
-                return;
-            }
-
-            if (++trailTick % 3 === 0) {
-                const d = document.createElement('span');
-                d.className = 'trail-dot';
-                d.style.left = mx + 'px';
-                d.style.top = my + 'px';
-                const hues = ['#9B30FF', '#FF3CF0', '#0063D6', '#FFD700'];
-                d.style.background = hues[trailTick % hues.length];
-                document.body.appendChild(d);
-                setTimeout(() => d.remove(), 700);
-            }
-        });
-        const raf = () => {
-            if (animationsEnabled) {
-                cx += (mx - cx) * 0.3;
-                cy += (my - cy) * 0.3;
-                cursor.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
-            }
-            requestAnimationFrame(raf);
-        };
-        raf();
-        const interactive = 'a, button, input, textarea, select, .orbit-bubble';
-        document.addEventListener('mouseover', e => {
-            if (e.target.closest('#demo-phone, .glass-device') || isOverPhoneRect) {
-                cursor.classList.add('is-hidden');
-                cursor.classList.remove('is-active');
-                return;
-            }
-            if (e.target.closest(interactive)) cursor.classList.add('is-active');
-        });
-        document.addEventListener('mouseout', e => {
-            if (e.target.closest(interactive)) cursor.classList.remove('is-active');
-        });
-    }
-
     /* ---------- Interactive mini task list ---------- */
     const list = document.getElementById('demo-list');
     const phone = document.getElementById('demo-phone');
@@ -447,6 +380,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const r = task.getBoundingClientRect();
         spawnParticleBurst(r.right - 16, r.top + r.height / 2, 12);
+        
         const parent = task.parentElement;
         if (!parent) return;
 
